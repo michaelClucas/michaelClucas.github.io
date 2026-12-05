@@ -56,6 +56,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset
 .gn.ext b{font:300 14px/1.2 var(--sans)}
 /* child nodes: hidden until their parent page node is hovered or focused */
 .gn.kid{flex-direction:row;gap:9px;transform:translate(-12px,-50%);padding:4px 8px 4px 6px;min-height:32px;opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+.gn.kid.left{flex-direction:row-reverse;transform:translate(calc(-100% + 12px),-50%);padding:4px 6px 4px 8px}
 .gn.kid.show{opacity:1;visibility:visible;transition:opacity .25s,visibility 0s}
 .gn.kid .dot{width:12px;height:12px;border-width:1.5px;flex:none}
 .gn.kid b{font:300 14px/1.2 var(--sans);margin:0;white-space:nowrap;color:var(--muted)}
@@ -338,6 +339,7 @@ footer{max-width:1100px;margin:0 auto;padding:18px max(4vw,14px) 30px;font:300 1
             <a class="btn solid" href="mailto:mlucas25@vt.edu">Email me</a>
             <button class="btn" id="copy" type="button">Copy email</button>
             <a class="btn" href="https://www.linkedin.com/in/michael-lucas-ab4b41245" target="_blank" rel="noopener">LinkedIn</a>
+            <a class="btn" href="https://www.instagram.com/thearchitectofmath/" target="_blank" rel="noopener">Instagram</a>
           </div>
         </article>
         <article class="panel edu">
@@ -363,7 +365,7 @@ const PAGES=[
   {id:'projects',t:'Projects', d:'The Math Tree · GitHub repos',a:30},
   {id:'research',t:'Research', d:'String theory · chemistry',      a:90},
   {id:'skills',  t:'Skills',   d:'Software to mathematics',        a:150},
-  {id:'contact', t:'Contact',  d:'Email · LinkedIn',               a:210}
+  {id:'contact', t:'Contact',  d:'Email · Instagram · LinkedIn',   a:210}
 ];
 const REPOS=[
   {n:'antimatter-supersymmetry',l:'Python',d:'Can Standard Model antimatter reproduce what supersymmetry is credited with? A free-range agent experiment.'},
@@ -383,6 +385,11 @@ const MT={id:'mt',t:'themathtree.net',href:'https://themathtree.net'};
    Equations (and later publications): give one an href, for example a paper PDF, and it becomes a link */
 const GROUPS={
   projects:{items:REPOS.map(r=>({id:'r-'+r.n,t:r.n,href:'https://github.com/michaelClucas/'+r.n}))},
+  contact:{items:[
+    {id:'c-mail',t:'mclucas25@vt.edu',href:'mailto:mclucas25@vt.edu'},
+    {id:'c-ig',t:'Instagram',href:'https://www.instagram.com/thearchitectofmath/'},
+    {id:'c-li',t:'LinkedIn',href:'https://www.linkedin.com/in/michael-lucas-ab4b41245/'}
+  ]},
   research:{items:[
     {id:'sch',eq:'Ĥψ = Eψ',note:'Found in 10th grade. Still working to “understand” it.',href:''},
     /* placeholder for the set of papers in progress */
@@ -400,7 +407,7 @@ nodesEl.innerHTML=
   `<a class="gn me" href="#about" data-id="me"><span class="logo" aria-hidden="true"></span><h1>Michael <b>Lucas</b></h1><p>Software engineer · founder of Arkheion</p></a>`+
   PAGES.map(p=>`<a class="gn${p.now?' now':''}" href="#${p.id}" data-id="${p.id}"><span class="dot"></span><b>${p.t}</b><small>${p.d}</small></a>`+
     (p.id==='projects'?`<a class="gn ext" href="${MT.href}" target="_blank" rel="noopener" data-id="mt"><span class="dot logo"></span><b>${MT.t}</b></a>`:'')+
-    (GROUPS[p.id]?.items||[]).map(k=>{const cls=`gn kid${k.eq?' eqn':''}${k.up?' up':''}`,inner=`<span class="dot"></span><b>${k.eq||esc(k.t)}</b>${k.note?`<small>${esc(k.note)}</small>`:''}`;
+    (GROUPS[p.id]?.items||[]).map(k=>{const cls=`gn kid${k.eq?' eqn':''}${k.up?' up':''}${p.id==='contact'?' left':''}`,inner=`<span class="dot"></span><b>${k.eq||esc(k.t)}</b>${k.note?`<small>${esc(k.note)}</small>`:''}`;
       return k.href?`<a class="${cls}" href="${k.href}" target="_blank" rel="noopener" data-id="${k.id}" data-g="${p.id}" tabindex="-1">${inner}</a>`
         :`<span class="${cls}" data-id="${k.id}" data-g="${p.id}">${inner}</span>`}).join('')).join('');
 
@@ -427,6 +434,8 @@ function layout(t){
   }
   const R=pos.research,rs=GROUPS.research.items;
   rs.forEach((k,i)=>pos[k.id]={x:clamp(R.x+(i-(rs.length-1)/2)*Math.min(240,W*.3),90,W-90),y:R.y+Math.min(108,H*.135)});
+  const C=pos.contact,ck=GROUPS.contact.items; /* contact links: a column to the left of Contact */
+  ck.forEach((k,i)=>pos[k.id]={x:Math.max(C.x-90,170),y:C.y+(i-(ck.length-1)/2)*34});
   for(const id in pos){const n=els[id];n.style.left=pos[id].x+'px';n.style.top=pos[id].y+'px'}
   for(const l of lines){const A=pos[l.dataset.a],B=pos[l.dataset.b];l.setAttribute('x1',A.x);l.setAttribute('y1',A.y);l.setAttribute('x2',B.x);l.setAttribute('y2',B.y)}
 }
