@@ -61,6 +61,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset
 .gn.kid b{font:300 14px/1.2 var(--sans);margin:0;white-space:nowrap;color:var(--muted)}
 .gn.kid:hover b,.gn.kid:focus-visible b{color:var(--acc)}
 .gn.kid.eqn{flex-direction:column;gap:6px;transform:translate(-50%,-10px);cursor:default}
+.gn.kid.eqn small{margin:0;max-width:26ch;font-size:13px}
 .gn.kid.eqn b{font:italic 400 clamp(16px,1.6vw,19px)/1.2 var(--serif);color:var(--ink)}
 a.gn.kid.eqn{cursor:pointer}
 .gn.kid.eqn:not(a):hover .dot{transform:none;background:var(--bg);box-shadow:none}
@@ -76,6 +77,8 @@ a.gn.kid.eqn{cursor:pointer}
 .gn.me h1 b{font:inherit;font-weight:900;margin:0}
 .gn.me p{font:300 14px/1.4 var(--sans);color:var(--muted);margin:8px 0 0}
 .caption{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(92vw,620px);text-align:center;font:400 17px/1.5 var(--serif);color:var(--muted);margin:0}
+#graph .caption{transition:opacity .25s}
+#graph.kids-open .caption{opacity:0}
 body.paged #graph{opacity:0;transform:scale(.92);pointer-events:none}
 
 /* ---------- page view ---------- */
@@ -108,6 +111,8 @@ main{max-width:1100px;margin:0 auto;padding:clamp(28px,5vw,64px) max(4vw,14px) 4
 .facts dt{font:800 13px var(--sans);color:var(--dim);margin-top:16px}
 .facts dt:first-child{margin-top:0}
 .facts dd{margin:2px 0 0}
+.facts dd+dd{margin-top:12px}
+.note{display:block;font:300 14px/1.45 var(--sans);color:var(--muted);margin-top:2px}
 
 .path{list-style:none;margin:0;padding:0;position:relative}
 .path::before{content:"";position:absolute;left:11px;top:14px;bottom:14px;width:2px;background:linear-gradient(var(--acc),var(--line2))}
@@ -225,7 +230,8 @@ footer{max-width:1100px;margin:0 auto;padding:18px max(4vw,14px) 30px;font:300 1
           <dt>Currently</dt><dd>Software Engineer, Iconic Results</dd>
           <dt>Building</dt><dd>The Math Tree, as founder of Arkheion</dd>
           <dt>Education</dt><dd>B.S. Mathematics &amp; Chemistry, Virginia Tech</dd>
-          <dt>Favourite equations</dt><dd><i>Ĥψ = Eψ</i><br><i>G<sub>μν</sub> = 8πT<sub>μν</sub></i></dd>
+          <dt>Favourite equations</dt><dd><i>Ĥψ = Eψ</i><span class="note">I found it in 10th grade and have been working to “understand” it ever since.</span></dd>
+          <dd><i>G<sub>μν</sub> = 8πT<sub>μν</sub></i><span class="note">Five years in and out of undergrad spent understanding general relativity.</span></dd>
           <dt>Based in</dt><dd>Phoenix, Arizona</dd>
         </dl>
       </div>
@@ -375,8 +381,8 @@ const MT={id:'mt',t:'themathtree.net',href:'https://themathtree.net'};
 const GROUPS={
   projects:{items:REPOS.map(r=>({id:'r-'+r.n,t:r.n,href:'https://github.com/michaelClucas/'+r.n}))},
   research:{items:[
-    {id:'sch',eq:'Ĥψ = Eψ',href:''},
-    {id:'ein',eq:'G<sub>μν</sub> = 8πT<sub>μν</sub>',href:''}
+    {id:'sch',eq:'Ĥψ = Eψ',note:'Found in 10th grade. Still working to “understand” it.',href:''},
+    {id:'ein',eq:'G<sub>μν</sub> = 8πT<sub>μν</sub>',note:'Five years in and out of undergrad understanding GR.',href:''}
   ]}
 };
 /* edges between pages (besides every page linking to the centre) */
@@ -389,7 +395,7 @@ nodesEl.innerHTML=
   `<a class="gn me" href="#about" data-id="me"><span class="logo" aria-hidden="true"></span><h1>Michael <b>Lucas</b></h1><p>Software engineer · founder of Arkheion</p></a>`+
   PAGES.map(p=>`<a class="gn${p.now?' now':''}" href="#${p.id}" data-id="${p.id}"><span class="dot"></span><b>${p.t}</b><small>${p.d}</small></a>`+
     (p.id==='projects'?`<a class="gn ext" href="${MT.href}" target="_blank" rel="noopener" data-id="mt"><span class="dot logo"></span><b>${MT.t}</b></a>`:'')+
-    (GROUPS[p.id]?.items||[]).map(k=>{const cls=`gn kid${k.eq?' eqn':''}`,inner=`<span class="dot"></span><b>${k.eq||esc(k.t)}</b>`;
+    (GROUPS[p.id]?.items||[]).map(k=>{const cls=`gn kid${k.eq?' eqn':''}`,inner=`<span class="dot"></span><b>${k.eq||esc(k.t)}</b>${k.note?`<small>${esc(k.note)}</small>`:''}`;
       return k.href?`<a class="${cls}" href="${k.href}" target="_blank" rel="noopener" data-id="${k.id}" data-g="${p.id}" tabindex="-1">${inner}</a>`
         :`<span class="${cls}" data-id="${k.id}" data-g="${p.id}">${inner}</span>`}).join('')).join('');
 
@@ -425,6 +431,7 @@ const kidEls=[...nodesEl.querySelectorAll('.kid')],kidLines=lines.filter(l=>l.da
 let openG=null,closeT=0;
 function setOpen(g){
   clearTimeout(closeT);if(openG===g)return;openG=g;
+  document.getElementById('graph').classList.toggle('kids-open',!!g);
   for(const k of kidEls){const on=k.dataset.g===g;k.classList.toggle('show',on);if(k.tagName==='A')k.tabIndex=on?0:-1}
   for(const l of kidLines)l.classList.toggle('show',l.dataset.g===g);
 }
