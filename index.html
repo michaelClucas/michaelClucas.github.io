@@ -335,14 +335,16 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const GLYPHS=['∀','∃','⊢','ℕ','∂','∫','→','≅','∈','⊆','λ','∑'];
 /* favourite equations, drawn as larger nodes: time-independent Schrodinger and Einstein field equations */
 const EQS=[
-  [{t:'Hψ',i:1},{t:' = '},{t:'Eψ',i:1}],
+  [{t:'H',i:1,bar:1},{t:'ψ',i:1},{t:' = '},{t:'Eψ',i:1}],
   [{t:'G',i:1},{t:'μν',i:1,s:1},{t:' = 8π'},{t:'T',i:1},{t:'μν',i:1,s:1}]
 ];
 function drawEq(segs,x,y,size){
   const f=g=>`${g.i?'italic ':''}${g.s?size*.62:size}px "STIX Two Text",serif`;
   let w=0;for(const g of segs){ctx.font=f(g);w+=ctx.measureText(g.t).width}
   let cx=x-w/2;ctx.textAlign='left';ctx.textBaseline='middle';
-  for(const g of segs){ctx.font=f(g);ctx.fillText(g.t,cx,y+(g.s?size*.32:0));cx+=ctx.measureText(g.t).width}
+  for(const g of segs){ctx.font=f(g);const gw=ctx.measureText(g.t).width;ctx.fillText(g.t,cx,y+(g.s?size*.32:0));
+    if(g.bar)ctx.fillRect(cx+size*.12,y-size*.52,gw*.82,Math.max(1,size*.06)); /* overbar, for H-bar */
+    cx+=gw}
 }
 let W=0,H=0,dpr=1,pts=[],mouse={x:-9999,y:-9999},raf=0,col={};
 function readColors(){const s=getComputedStyle(document.body);col.acc=s.getPropertyValue('--acc').trim()||'#5dd9e6';col.dark=matchMedia('(prefers-color-scheme: dark)').matches;const th=document.documentElement.dataset.theme;if(th)col.dark=th==='dark';const c=getComputedStyle(document.querySelector('.head .node')).borderTopColor;col.rgb=c.match(/\d+/g)?.slice(0,3).join(',')||'93,217,230'}
