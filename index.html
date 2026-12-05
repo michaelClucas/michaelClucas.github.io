@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Michael Lucas</title>
+<meta name="description" content="Michael Lucas: software engineer and founder of Arkheion, building The Math Tree. Mathematics, mathematical physics and logic.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;1,400&family=Public+Sans:wght@100;200;300;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE   calm, precise, quietly confident, a mathematician who ships software
+   IDEA    the page is a knowledge graph: every section is a node, every link an edge (The Math Tree)
+   PICTURE a living field of nodes and edges behind everything, denser to the right of the hero, lighting up near the cursor
+   COLOUR/TYPE  observatory navy, Math Tree cyan accent, warm amber for "now"; Public Sans at its extremes (100 and 900) for display, STIX Two Text for reading; nothing in 400 to 600 sans
+   LAYOUT  full-bleed hero with name over the graph; then career as a vertical path of nodes; projects, skills, contact */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f6f8fb,#0a1018);
+  --bg2:light-dark(#eaf0f6,#0e1724);
+  --panel:light-dark(rgba(255,255,255,.78),rgba(13,20,31,.66));
+  --line:light-dark(#d4dde8,#1d2a3d);
+  --line2:light-dark(#b9c6d6,#2a3b52);
+  --ink:light-dark(#0f1a27,#e6edf6);
+  --muted:light-dark(#46556a,#a7b4c5);
+  --dim:light-dark(#66758a,#7d8a9e);
+  --acc:light-dark(#0a7684,#5dd9e6);
+  --acc-soft:light-dark(#0a768418,#5dd9e622);
+  --now:light-dark(#9a6300,#f5b544);
+  --serif:'STIX Two Text','Latin Modern Roman','Computer Modern Serif',Georgia,serif;
+  --sans:'Public Sans',system-ui,-apple-system,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--serif);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--acc);text-decoration-thickness:1px;text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:4px}
+#field{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.veil{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(1100px 700px at 85% -10%,var(--acc-soft),transparent 60%)}
+main,header,footer{position:relative;z-index:1}
+
+/* nav */
+header{position:sticky;top:0;z-index:5;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--line)}
+.nav{max-width:1180px;margin:0 auto;padding:12px max(5vw,16px);display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.mark{display:flex;align-items:center;gap:10px;font:900 17px var(--sans);color:var(--ink);text-decoration:none}
+.mark svg{width:24px;height:24px}
+.links{display:flex;gap:4px 18px;flex-wrap:wrap;margin-left:auto;font:300 15px var(--sans)}
+.links a{color:var(--muted);text-decoration:none;padding:10px 0}
+.links a:hover{color:var(--acc)}
+
+/* hero */
+.hero{min-height:min(88vh,820px);display:flex;align-items:center;padding:clamp(48px,8vw,110px) max(5vw,16px)}
+.hero .in{max-width:1180px;margin:0 auto;width:100%}
+.hero h1{font:100 clamp(54px,10vw,124px)/1 var(--sans);margin:0 0 28px;letter-spacing:.01em;text-wrap:balance}
+.hero h1 b{font-weight:900;letter-spacing:0}
+.role{font:400 clamp(19px,2.2vw,23px)/1.5 var(--serif);color:var(--ink);margin:0 0 18px;max-width:38ch}
+.tag{font:300 16px/1.5 var(--sans);color:var(--muted);margin:0 0 34px;max-width:40ch}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:3px;font:800 15px var(--sans);text-decoration:none;border:1px solid var(--acc);color:var(--acc);background:var(--panel);cursor:pointer;transition:background .2s,box-shadow .2s}
+.btn.solid{background:var(--acc);color:var(--bg)}
+.btn:hover{box-shadow:0 0 22px var(--acc-soft)}
+
+/* sections */
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.head{display:flex;align-items:center;gap:14px;margin-bottom:28px}
+.head h2{font:900 clamp(30px,4vw,42px)/1.05 var(--sans);margin:0}
+.head .node{width:12px;height:12px;border-radius:50%;border:2px solid var(--acc);flex:none}
+.head::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line2),transparent)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+
+.about{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+.about p{margin:0 0 16px;max-width:64ch}
+.about p:first-child{font-size:20px}
+.facts{padding:22px 24px;font-size:17px}
+.facts dt{font:800 13px var(--sans);color:var(--dim);margin-top:16px}
+.facts dt:first-child{margin-top:0}
+.facts dd{margin:2px 0 0;color:var(--ink)}
+
+/* path (timeline as a graph edge) */
+.path{list-style:none;margin:0;padding:0;position:relative}
+.path::before{content:"";position:absolute;left:11px;top:14px;bottom:14px;width:2px;background:linear-gradient(var(--acc),var(--line2))}
+.path li{position:relative;padding-left:48px;margin-bottom:22px}
+.path li::before{content:"";position:absolute;left:4px;top:24px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--acc)}
+.path li.now::before{border-color:var(--now);background:var(--now);box-shadow:0 0 14px var(--now)}
+.job{padding:20px 24px}
+.job .top{display:flex;justify-content:space-between;gap:6px 18px;flex-wrap:wrap;align-items:baseline}
+.job h3{margin:0;font-size:25px;line-height:1.2;font-weight:400}
+.job .org{font:300 15px var(--sans);color:var(--acc);margin:2px 0 0}
+.job .when{font:300 14px var(--sans);color:var(--dim);white-space:nowrap}
+.job ul{margin:12px 0 0;padding-left:20px;color:var(--muted)}
+.job li{padding:0;margin:0 0 6px}
+.job li::before{display:none}
+.job p{margin:10px 0 0;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{font:300 13px var(--sans);padding:4px 9px;border-radius:2px;border:1px solid var(--line2);color:var(--muted);background:var(--bg2)}
+
+/* projects */
+.proj{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px}
+.feat{padding:0;overflow:hidden;display:grid;grid-template-rows:auto 1fr}
+.feat svg{display:block;width:100%;height:auto;background:var(--bg2);border-bottom:1px solid var(--line)}
+.feat .txt,.side .txt{padding:22px 24px}
+.proj h3{margin:0 0 6px;font-size:27px;line-height:1.15;font-weight:400}
+.proj .kind{font:300 14px var(--sans);color:var(--dim);margin:0 0 10px}
+.proj p{margin:0 0 10px;color:var(--muted)}
+.side{display:grid;gap:22px;align-content:start}
+.eq{font-style:italic;font-size:22px;color:var(--ink);padding:20px 24px 0;margin:0}
+
+/* skills */
+.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.sk{padding:20px 22px}
+.sk h3{margin:0 0 12px;font:800 15px var(--sans)}
+.sk .chips{margin-top:0}
+
+/* education + contact */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.edu{padding:22px 24px}
+.edu h3{margin:0;font-size:27px;font-weight:400}
+.edu p{margin:4px 0 0;color:var(--muted)}
+.edu .when{font:300 14px var(--sans);color:var(--dim);margin-top:8px}
+.certs{margin:16px 0 0;padding:16px 0 0;border-top:1px solid var(--line);font:300 14px var(--sans);color:var(--muted)}
+.contact{padding:26px 28px}
+.contact h3{font-size:27px;margin:0 0 8px;line-height:1.1;font-weight:400}
+.contact p{color:var(--muted);margin:0 0 20px}
+.mail{font:400 19px var(--serif);color:var(--ink);overflow-wrap:anywhere;margin-bottom:16px}
+#copied{font:300 13px var(--sans);color:var(--acc);margin-left:6px}
+footer{border-top:1px solid var(--line);padding:26px max(5vw,16px);font:300 14px var(--sans);color:var(--dim)}
+footer .wrap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+@media(max-width:860px){.about,.proj,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.links{margin-left:0;width:100%;gap:2px 16px}.hero{min-height:auto;padding-top:56px}.path li{padding-left:34px}.path::before{left:7px}.path li::before{left:0}.job,.feat .txt,.side .txt,.contact{padding:18px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<canvas id="field" aria-hidden="true"></canvas>
+<div class="veil" aria-hidden="true"></div>
+
+<header>
+  <nav class="nav" aria-label="Main">
+    <a class="mark" href="#top">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21v-7M12 14 6 8M12 14l6-6M12 8V3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" style="color:var(--acc)"/><circle cx="12" cy="3" r="1.8" fill="var(--acc)"/><circle cx="6" cy="8" r="1.8" fill="var(--acc)"/><circle cx="18" cy="8" r="1.8" fill="var(--acc)"/></svg>
+      Michael Lucas
+    </a>
+    <div class="links">
+      <a href="#about">About</a><a href="#work">Work</a><a href="#research">Research</a><a href="#projects">Projects</a><a href="#skills">Skills</a><a href="#contact">Contact</a>
+    </div>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="in">
+      <h1>Michael <b>Lucas</b></h1>
+      <p class="role">I build The Math Tree, a map of mathematics where every theorem links back to the axioms it rests on. I also write software at Iconic Results in Phoenix.</p>
+      <p class="tag">Software engineer and founder of Arkheion. Trained in mathematics, mathematical physics and chemistry at Virginia Tech.</p>
+      <div class="cta">
+        <a class="btn solid" href="https://themathtree.net" target="_blank" rel="noopener">Visit The Math Tree</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="about">
+    <div class="wrap">
+      <div class="head"><span class="node"></span><h2>About</h2></div>
+      <div class="about">
+        <div>
+          <p>I like problems with many moving parts that still have to fit together exactly: a database of mathematics that must stay logically consistent, or the period integrals of a Calabi-Yau manifold.</p>
+          <p>As founder of Arkheion, I lead a small team building The Math Tree: a graph of axioms, theorems and proofs you can walk in either direction. I set the product roadmap, design the graph architecture and work across the stack, from React and Pixi.js on the front end to Neo4j and Azure behind it.</p>
+          <p>Before that I did undergraduate research in mathematical string theory, writing symbolic tools for differential geometry, and in solid-state chemistry. I now work as a software engineer at Iconic Results in Phoenix.</p>
+        </div>
+        <dl class="panel facts">
+          <dt>Currently</dt><dd>Software Engineer, Iconic Results</dd>
+          <dt>Building</dt><dd>The Math Tree, as founder of Arkheion</dd>
+          <dt>Education</dt><dd>B.S. Mathematics &amp; Chemistry, Virginia Tech</dd>
+          <dt>Based in</dt><dd>Phoenix, Arizona</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="work">
+    <div class="wrap">
+      <div class="head"><span class="node"></span><h2>Work</h2></div>
+      <ol class="path">
+        <li class="now"><article class="panel job">
+          <div class="top"><div><h3>Software Engineer</h3><p class="org">Iconic Results · Phoenix, Arizona</p></div><span class="when">Sep 2026 to present</span></div>
+        </article></li>
+        <li class="now"><article class="panel job">
+          <div class="top"><div><h3>Founder &amp; Project Lead</h3><p class="org">Arkheion · <a href="https://themathtree.net" target="_blank" rel="noopener">themathtree.net</a></p></div><span class="when">Mar 2025 to present</span></div>
+          <ul>
+            <li>Designed The Math Tree’s logic-driven graph structure, defining node and edge standards that represent proofs, axioms and theorems rigorously.</li>
+            <li>Prototype node designs in Obsidian and LaTeX to build a scalable knowledge structure before graph implementation, and standardise notation across branches of mathematics.</li>
+            <li>Lead product strategy and the roadmap: sprint planning, backlog grooming and iterative releases, taking the product from alpha to public beta.</li>
+            <li>Manage a lean cross-functional team, direct UX for exploring mathematical dependencies, and run outreach to professors, educators and students.</li>
+          </ul>
+          <div class="chips"><span class="chip">React</span><span class="chip">Pixi.js</span><span class="chip">Neo4j</span><span class="chip">Python</span><span class="chip">Azure · SQL</span><span class="chip">Jira · Agile</span><span class="chip">SEO &amp; analytics</span></div>
+        </article></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="band" id="research">
+    <div class="wrap">
+      <div class="head"><span class="node"></span><h2>Research</h2></div>
+      <ol class="path">
+        <li><article class="panel job">
+          <div class="top"><div><h3>Mathematical string theory</h3><p class="org">Schultz Group · Blacksburg, Virginia</p></div><span class="when">Jul 2024 to May 2025</span></div>
+          <ul>
+            <li>Designed and implemented a Maurer-Cartan one-form calculator in Maple, turning differential geometry into algorithmic procedures.</li>
+            <li>Calculated Picard-Fuchs equation variables governing period integrals on Calabi-Yau manifolds.</li>
+            <li>Structured computational workflows for gauge-theoretic calculations and deformation-theory problems; documented and presented the tools and derivations.</li>
+          </ul>
+          <div class="chips"><span class="chip">Differential geometry</span><span class="chip">Algebraic geometry</span><span class="chip">Moduli spaces</span><span class="chip">Mirror symmetry</span><span class="chip">Maple</span><span class="chip">LaTeX</span></div>
+        </article></li>
+        <li><article class="panel job">
+          <div class="top"><div><h3>Solid-state &amp; semiconductor chemistry</h3><p class="org">Quan Group · Blacksburg, Virginia</p></div><span class="when">Jan 2023 to Jul 2023</span></div>
+          <p>Studied copper-, lead- and other transition-metal-based perovskites, their optical properties and their applications in semiconductors.</p>
+        </article></li>
+        <li><article class="panel job">
+          <div class="top"><div><h3>Biomedical research</h3><p class="org">He Lab · Blacksburg, Virginia</p></div><span class="when">Nov 2021 to May 2022</span></div>
+          <p>Laboratory research into the effects of NSAIDs on frostbite injury.</p>
+        </article></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="band" id="projects">
+    <div class="wrap">
+      <div class="head"><span class="node"></span><h2>Projects</h2></div>
+      <div class="proj">
+        <article class="panel feat">
+          <svg id="tree" viewBox="0 0 640 300" role="img" aria-label="A small dependency graph: axioms lead to lemmas, which lead to a theorem"></svg>
+          <div class="txt">
+            <h3>The Math Tree</h3>
+            <p class="kind">Arkheion · founder &amp; project lead · public beta</p>
+            <p>A logic-driven map of mathematics. Every axiom, definition, lemma and theorem is a node; every dependency is an edge. You can follow any result back to its foundations, or see what it unlocks.</p>
+            <div class="chips"><span class="chip">Graph architecture</span><span class="chip">React</span><span class="chip">Pixi.js</span><span class="chip">Neo4j</span><span class="chip">Azure</span></div>
+            <p style="margin-top:16px"><a class="btn solid" href="https://themathtree.net" target="_blank" rel="noopener">Open themathtree.net</a></p>
+          </div>
+        </article>
+        <div class="side">
+          <article class="panel">
+            <p class="eq">θ = g<sup>−1</sup> dg</p>
+            <div class="txt">
+              <h3>Maurer-Cartan calculator</h3>
+              <p class="kind">Schultz Group · Maple</p>
+              <p>A symbolic tool that computes Maurer-Cartan one-forms, turning differential geometry into algorithmic procedures for gauge-theoretic and deformation-theory calculations.</p>
+            </div>
+          </article>
+          <article class="panel">
+            <div class="txt">
+              <h3>Picard-Fuchs computations</h3>
+              <p class="kind">Schultz Group · research</p>
+              <p>Derived the variables of the Picard-Fuchs equations that govern period integrals on Calabi-Yau manifolds, part of the computational side of mirror symmetry.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="skills">
+    <div class="wrap">
+      <div class="head"><span class="node"></span><h2>Skills</h2></div>
+      <div class="skills" id="skillGrid"></div>
+    </div>
+  </section>
+
+  <section class="band" id="contact">
+    <div class="wrap">
+      <div class="head"><span class="node"></span><h2>Education &amp; contact</h2></div>
+      <div class="two">
+        <article class="panel edu">
+          <h3>Virginia Tech</h3>
+          <p>College of Science · B.S. Mathematics and Chemistry</p>
+          <p class="when">2021 to 2025</p>
+          <div class="certs">Certificates: AI Fluency: Framework &amp; Foundations · Claude 101</div>
+        </article>
+        <article class="panel contact">
+          <h3>Contact</h3>
+          <p>Write to me about software engineering, knowledge graphs, mathematical software or The Math Tree.</p>
+          <div class="mail">mclucas.professional@gmail.com <span id="copied" role="status"></span></div>
+          <div class="cta">
+            <a class="btn solid" href="mailto:mclucas.professional@gmail.com">Email me</a>
+            <button class="btn" id="copy" type="button">Copy email</button>
+            <a class="btn" href="https://www.linkedin.com/in/michael-lucas-ab4b41245" target="_blank" rel="noopener">LinkedIn</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap"><span>© <span id="yr">2026</span> Michael Lucas</span><span>Phoenix, Arizona</span></div></footer>
+
+<script>
+{
+const SKILLS=[
+  {h:'Software',c:['React','Pixi.js','Python','SQL','HTML','Neo4j','Graph design & traversal']},
+  {h:'Infrastructure',c:['Microsoft Azure','SSMS','Azure Monitor','Network security','Information security']},
+  {h:'Mathematics',c:['Differential geometry','Algebraic geometry','Deformation theory','Symbolic computation','Maple','LaTeX']},
+  {h:'Product & leadership',c:['Roadmapping','Agile / Jira','UX direction','Team leadership','SEO & analytics','IP strategy']}
+];
+document.getElementById('skillGrid').innerHTML=SKILLS.map(s=>`<div class="panel sk"><h3>${s.h}</h3><div class="chips">${s.c.map(x=>`<span class="chip">${x.replace(/&/g,'&amp;')}</span>`).join('')}</div></div>`).join('');
+document.getElementById('yr').textContent=new Date().getFullYear();
+
+/* copy email */
+const copyBtn=document.getElementById('copy'),copied=document.getElementById('copied');
+copyBtn.addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText('mclucas.professional@gmail.com');copied.textContent='Copied'}
+  catch(e){copied.textContent='Select the address above to copy'}
+  setTimeout(()=>copied.textContent='',2500);
+});
+
+/* featured mini proof-graph */
+const T=document.getElementById('tree');
+const N=[
+  {x:70,y:60,t:'Axiom',k:0},{x:70,y:150,t:'Axiom',k:0},{x:70,y:240,t:'Definition',k:0},
+  {x:250,y:95,t:'Lemma',k:1},{x:250,y:205,t:'Lemma',k:1},
+  {x:420,y:150,t:'Theorem',k:2},{x:570,y:85,t:'Corollary',k:3},{x:570,y:215,t:'Application',k:3}
+];
+const E=[[0,3],[1,3],[1,4],[2,4],[3,5],[4,5],[5,6],[5,7]];
+T.innerHTML=E.map(([a,b])=>{const A=N[a],B=N[b],m=(A.x+B.x)/2;return `<path d="M${A.x+44} ${A.y} C${m} ${A.y},${m} ${B.y},${B.x-44} ${B.y}" fill="none" stroke="var(--acc)" stroke-opacity=".55" stroke-width="1.6"/>`}).join('')+
+N.map(n=>`<g transform="translate(${n.x},${n.y})"><rect x="-46" y="-17" width="92" height="34" rx="9" fill="var(--panel)" stroke="${n.k===2?'var(--now)':'var(--acc)'}" stroke-width="${n.k===2?2:1.3}"/><text text-anchor="middle" y="5" font-family="Public Sans, sans-serif" font-weight="300" font-size="13" fill="var(--ink)">${n.t}</text></g>`).join('');
+
+/* background node field */
+const cv=document.getElementById('field'),ctx=cv.getContext('2d');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const GLYPHS=['∀','∃','⊢','ℕ','∂','∫','→','≅','∈','⊆','λ','∑'];
+let W=0,H=0,dpr=1,pts=[],mouse={x:-9999,y:-9999},raf=0,col={};
+function readColors(){const s=getComputedStyle(document.body);col.acc=s.getPropertyValue('--acc').trim()||'#5dd9e6';col.dark=matchMedia('(prefers-color-scheme: dark)').matches;const th=document.documentElement.dataset.theme;if(th)col.dark=th==='dark';const c=getComputedStyle(document.querySelector('.head .node')).borderTopColor;col.rgb=c.match(/\d+/g)?.slice(0,3).join(',')||'93,217,230'}
+function seed(){
+  dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+  cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  const n=Math.round(Math.min(130,Math.max(38,W*H/11000)));
+  pts=Array.from({length:n},(_,i)=>{
+    const right=Math.random()<.6; // denser on the right, behind the hero's empty side
+    return{x:right?W*(.45+Math.random()*.55):Math.random()*W,y:Math.random()*H,
+      vx:(Math.random()-.5)*.18,vy:(Math.random()-.5)*.18,r:1.2+Math.random()*1.8,
+      g:i%9===0?GLYPHS[i%GLYPHS.length]:null}
+  });
+}
+function frame(){
+  ctx.clearRect(0,0,W,H);
+  const L=W<600?110:150,base=col.dark?.16:.14;
+  for(const p of pts){
+    if(!reduce.matches){p.x+=p.vx;p.y+=p.vy;
+      if(p.x<-20)p.x=W+20;if(p.x>W+20)p.x=-20;if(p.y<-20)p.y=H+20;if(p.y>H+20)p.y=-20}
+  }
+  for(let i=0;i<pts.length;i++){const a=pts[i];
+    for(let j=i+1;j<pts.length;j++){const b=pts[j],dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy);
+      if(d<L){const mx=(a.x+b.x)/2-mouse.x,my=(a.y+b.y)/2-mouse.y,near=Math.max(0,1-Math.hypot(mx,my)/220);
+        ctx.strokeStyle=`rgba(${col.rgb},${(1-d/L)*(base+near*.5)})`;ctx.lineWidth=1+near;
+        ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}}}
+  for(const p of pts){const near=Math.max(0,1-Math.hypot(p.x-mouse.x,p.y-mouse.y)/200);
+    if(p.g){ctx.font=`${14+near*4}px "STIX Two Text",serif`;ctx.fillStyle=`rgba(${col.rgb},${.35+near*.6})`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.g,p.x,p.y)}
+    else{ctx.fillStyle=`rgba(${col.rgb},${.4+near*.6})`;ctx.beginPath();ctx.arc(p.x,p.y,p.r+near*2,0,7);ctx.fill();
+      if(near>.3){ctx.strokeStyle=`rgba(${col.rgb},${near*.5})`;ctx.beginPath();ctx.arc(p.x,p.y,p.r+6,0,7);ctx.stroke()}}}
+  if(!reduce.matches&&!document.hidden)raf=requestAnimationFrame(frame);
+}
+function start(){cancelAnimationFrame(raf);readColors();frame()}
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{seed();start()},150)});
+addEventListener('pointermove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;if(reduce.matches)frame()},{passive:true});
+addEventListener('pointerleave',()=>{mouse.x=mouse.y=-9999});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)start()});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',start);
+reduce.addEventListener('change',start);
+const themeObs=new MutationObserver(start);themeObs.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+seed();start();
+}
+</script>
+</body>
+</html>
