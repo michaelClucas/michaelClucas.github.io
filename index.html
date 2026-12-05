@@ -44,7 +44,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset
 #graph svg{position:absolute;inset:0;width:100%;height:100%}
 #graph .edge{stroke:var(--line2);stroke-width:1.4;fill:none;transition:stroke .2s,stroke-width .2s}
 #graph .edge.faint{stroke-dasharray:3 5}
-.gn{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;text-align:center;text-decoration:none;color:var(--ink);padding:8px;min-width:44px;min-height:44px}
+.gn{position:absolute;transform:translate(-50%,-19px);display:flex;flex-direction:column;align-items:center;text-align:center;text-decoration:none;color:var(--ink);padding:8px;min-width:44px;min-height:44px}
 .gn .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--acc);background:var(--bg);transition:transform .2s,box-shadow .2s,background .2s}
 .gn b{font:900 clamp(17px,2vw,22px)/1.1 var(--sans);margin-top:10px}
 .gn small{font:300 13px/1.35 var(--sans);color:var(--muted);margin-top:3px;max-width:18ch}
@@ -52,13 +52,25 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset
 .gn:hover b,.gn:focus-visible b{color:var(--acc)}
 .gn.now .dot{border-color:var(--now)}
 .gn.ext .dot,.gn.ext:hover .dot,.gn.ext:focus-visible .dot,.gn.ext .dot{width:32px;height:32px;border:0;border-radius:0;background:var(--logo) center/contain no-repeat;box-shadow:none}
-.gn.eqn{pointer-events:none;color:var(--muted)}
-.gn.eqn .dot{width:10px;height:10px;border-width:1.5px;opacity:.7}
-.gn.eqn.link{pointer-events:auto}
-.gn.eqn.link:hover span{color:var(--acc)}
-.gn.eqn span{font:italic 400 clamp(15px,1.6vw,19px)/1.2 var(--serif);margin-top:6px;white-space:nowrap}
-.gn.me{padding:26px 40px;background:radial-gradient(closest-side,color-mix(in srgb,var(--bg) 85%,transparent) 45%,transparent)}
-.gn>b,.gn>small,.gn.eqn span,.gn.me p{text-shadow:0 0 4px var(--bg),0 0 10px var(--bg),0 0 18px var(--bg)}
+.gn.ext{transform:translate(-50%,-24px)}
+.gn.ext b{font:300 14px/1.2 var(--sans)}
+/* child nodes: hidden until their parent page node is hovered or focused */
+.gn.kid{flex-direction:row;gap:9px;transform:translate(-12px,-50%);padding:4px 8px 4px 6px;min-height:32px;opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+.gn.kid.show{opacity:1;visibility:visible;transition:opacity .25s,visibility 0s}
+.gn.kid .dot{width:12px;height:12px;border-width:1.5px;flex:none}
+.gn.kid b{font:300 14px/1.2 var(--sans);margin:0;white-space:nowrap;color:var(--muted)}
+.gn.kid:hover b,.gn.kid:focus-visible b{color:var(--acc)}
+.gn.kid.eqn{flex-direction:column;gap:6px;transform:translate(-50%,-10px);cursor:default}
+.gn.kid.eqn b{font:italic 400 clamp(16px,1.6vw,19px)/1.2 var(--serif);color:var(--ink)}
+a.gn.kid.eqn{cursor:pointer}
+.gn.kid.eqn:not(a):hover .dot{transform:none;background:var(--bg);box-shadow:none}
+.gn.kid.eqn:not(a):hover b{color:var(--ink)}
+.ob{text-decoration:overline;text-decoration-thickness:1px}
+#graph .edge.kid{opacity:0;transition:opacity .25s}
+#graph .edge.kid.show{opacity:1}
+@media(min-width:601px){.gn.ext{flex-direction:row;gap:9px;transform:translate(-24px,-50%)}.gn.ext b{margin:0}}
+.gn.me{transform:translate(-50%,-49px);padding:26px 40px;background:radial-gradient(closest-side,color-mix(in srgb,var(--bg) 85%,transparent) 45%,transparent)}
+.gn>b,.gn>small,.gn.me p{text-shadow:0 0 4px var(--bg),0 0 10px var(--bg),0 0 18px var(--bg)}
 .gn.me .logo{width:46px;height:46px}
 .gn.me h1{font:100 clamp(34px,5.4vw,68px)/1 var(--sans);margin:12px 0 0;letter-spacing:.01em;white-space:nowrap}
 .gn.me h1 b{font:inherit;font-weight:900;margin:0}
@@ -165,8 +177,11 @@ footer{max-width:1100px;margin:0 auto;padding:18px max(4vw,14px) 30px;font:300 1
   .gn small{display:none}
   .gn b{font-size:15px;margin-top:7px}
   .gn .dot{width:18px;height:18px}
+  .gn{transform:translate(-50%,-17px)}
+  .gn.me{transform:translate(-50%,-49px)}
+  .gn.ext{transform:translate(-50%,-24px)}
   .gn.me h1{font-size:32px}
-  .gn.eqn span{font-size:13px}
+  .gn.kid{display:none}
   .gn.ext b{display:none}
   .caption{font-size:15px}
   .home span:not(.logo){display:none}
@@ -210,7 +225,7 @@ footer{max-width:1100px;margin:0 auto;padding:18px max(4vw,14px) 30px;font:300 1
           <dt>Currently</dt><dd>Software Engineer, Iconic Results</dd>
           <dt>Building</dt><dd>The Math Tree, as founder of Arkheion</dd>
           <dt>Education</dt><dd>B.S. Mathematics &amp; Chemistry, Virginia Tech</dd>
-          <dt>Favourite equations</dt><dd><i>Hψ = Eψ</i><br><i>G<sub>μν</sub> = 8πT<sub>μν</sub></i></dd>
+          <dt>Favourite equations</dt><dd><i><span class="ob">H</span>ψ = Eψ</i><br><i>G<sub>μν</sub> = 8πT<sub>μν</sub></i></dd>
           <dt>Based in</dt><dd>Phoenix, Arizona</dd>
         </dl>
       </div>
@@ -341,12 +356,29 @@ const PAGES=[
   {id:'skills',  t:'Skills',   d:'Software to mathematics',        a:150},
   {id:'contact', t:'Contact',  d:'Email · LinkedIn',               a:210}
 ];
-const EXTRA=[
-  {id:'mt',  t:'themathtree.net', dx:1.22, dy:.02, ext:'https://themathtree.net', to:'projects'},
-  /* equation nodes: give one an href (for example a paper PDF) and it becomes a clickable node */
-  {id:'sch', eq:'Hψ = Eψ', dx:.6, dy:1.14, to:'research', href:''},
-  {id:'ein', eq:'G<sub>μν</sub> = 8πT<sub>μν</sub>', dx:-.56, dy:1.14, to:'research', href:''}
+const REPOS=[
+  {n:'antimatter-supersymmetry',l:'Python',d:'Can Standard Model antimatter reproduce what supersymmetry is credited with? A free-range agent experiment.'},
+  {n:'muon-g2-forensics',l:'Python',d:''},
+  {n:'MassGap-EnergyLevels',l:'Python',d:'Can electron energy-level and band-gap methods explain the Yang-Mills mass gap? An autonomous agent study.'},
+  {n:'EC-Birefringence',l:'Python',d:'Can Einstein-Cartan torsion explain cosmic birefringence? An autonomous agent study.'},
+  {n:'PMNS-CKM',l:'Python',d:'An autonomous agent search for a relation between the CKM and PMNS mixing matrices.'},
+  {n:'WightmanToAlgebra',l:'Lean 4',d:'Maps the OpenAI Yang-Mills Wightman construction to the Haag-Kastler axioms of algebraic QFT (Fewster-Rejzner), formalised in Lean 4.'},
+  {n:'Timescape-Experiment',l:'Python',d:'Can LLM agents explain dark energy observations with the timescape model and its extensions?'},
+  {n:'The-Observer-Problem',l:'Python',d:'An open-source AI research experiment on the observer problem at cosmological scales.'}
 ];
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* The Math Tree: always visible, anchored to Projects */
+const MT={id:'mt',t:'themathtree.net',href:'https://themathtree.net'};
+/* child nodes, shown while their parent page node is hovered or focused.
+   Projects: a column beside it, under The Math Tree. Research: a row below it.
+   Equations (and later publications): give one an href, for example a paper PDF, and it becomes a link */
+const GROUPS={
+  projects:{items:REPOS.map(r=>({id:'r-'+r.n,t:r.n,href:'https://github.com/michaelClucas/'+r.n}))},
+  research:{items:[
+    {id:'sch',eq:'<span class="ob">H</span>ψ = Eψ',href:''},
+    {id:'ein',eq:'G<sub>μν</sub> = 8πT<sub>μν</sub>',href:''}
+  ]}
+};
 /* edges between pages (besides every page linking to the centre) */
 const LINKS=[['about','work'],['work','projects'],['projects','research'],['research','skills'],['skills','work'],['about','contact']];
 const nbr=id=>[...new Set(LINKS.flatMap(([a,b])=>a===id?[b]:b===id?[a]:[]))];
@@ -355,14 +387,15 @@ const byId=Object.fromEntries(PAGES.map(p=>[p.id,p]));
 const nodesEl=document.getElementById('nodes'),edgesEl=document.getElementById('edges');
 nodesEl.innerHTML=
   `<a class="gn me" href="#about" data-id="me"><span class="logo" aria-hidden="true"></span><h1>Michael <b>Lucas</b></h1><p>Software engineer · founder of Arkheion</p></a>`+
-  PAGES.map(p=>`<a class="gn${p.now?' now':''}" href="#${p.id}" data-id="${p.id}"><span class="dot"></span><b>${p.t}</b><small>${p.d}</small></a>`).join('')+
-  EXTRA.map(e=>e.ext
-    ?`<a class="gn ext" href="${e.ext}" target="_blank" rel="noopener" data-id="${e.id}"><span class="dot logo"></span><b style="font-weight:300;font-size:14px">${e.t}</b></a>`
-    :e.href?`<a class="gn eqn link" href="${e.href}" target="_blank" rel="noopener" data-id="${e.id}"><span class="dot"></span><span>${e.eq}</span></a>`
-    :`<div class="gn eqn" data-id="${e.id}" aria-hidden="true"><span class="dot"></span><span>${e.eq}</span></div>`).join('');
+  PAGES.map(p=>`<a class="gn${p.now?' now':''}" href="#${p.id}" data-id="${p.id}"><span class="dot"></span><b>${p.t}</b><small>${p.d}</small></a>`+
+    (p.id==='projects'?`<a class="gn ext" href="${MT.href}" target="_blank" rel="noopener" data-id="mt"><span class="dot logo"></span><b>${MT.t}</b></a>`:'')+
+    (GROUPS[p.id]?.items||[]).map(k=>{const cls=`gn kid${k.eq?' eqn':''}`,inner=`<span class="dot"></span><b>${k.eq||esc(k.t)}</b>`;
+      return k.href?`<a class="${cls}" href="${k.href}" target="_blank" rel="noopener" data-id="${k.id}" data-g="${p.id}" tabindex="-1">${inner}</a>`
+        :`<span class="${cls}" data-id="${k.id}" data-g="${p.id}">${inner}</span>`}).join('')).join('');
 
-const EDGES=[...PAGES.map(p=>['me',p.id,0]),...LINKS.map(([a,b])=>[a,b,0]),...EXTRA.map(e=>[e.to,e.id,1])];
-edgesEl.innerHTML=EDGES.map(([a,b,f])=>`<line class="edge${f?' faint':''}" data-a="${a}" data-b="${b}"/>`).join('');
+const EDGES=[...PAGES.map(p=>['me',p.id,0]),...LINKS.map(([a,b])=>[a,b,0]),['projects','mt',1],
+  ...Object.entries(GROUPS).flatMap(([g,G])=>G.items.map(k=>[g,k.id,1,g]))];
+edgesEl.innerHTML=EDGES.map(([a,b,f,g])=>`<line class="edge${f?' faint':''}${g?' kid':''}" data-a="${a}" data-b="${b}"${g?` data-g="${g}"`:''}/>`).join('');
 const lines=[...edgesEl.querySelectorAll('line')];
 const els=Object.fromEntries([...nodesEl.children].map(n=>[n.dataset.id,n]));
 const pos={};
@@ -375,9 +408,32 @@ function layout(t){
   const wob=k=>reduce.matches?0:Math.sin(t/1600+k)*5;
   pos.me={x:cx,y:cy};
   PAGES.forEach((p,i)=>{const r=p.a*Math.PI/180;pos[p.id]={x:cx+Math.cos(r)*rx+wob(i),y:cy+Math.sin(r)*ry+wob(i+2)}});
-  EXTRA.forEach((e,i)=>{const dy=e.ext&&W<600?.24:e.dy;pos[e.id]={x:clamp(cx+e.dx*rx,W<600?36:70,W-(W<600?36:70))+wob(i+5),y:cy+dy*ry+wob(i+7)}});
+  const P=pos.projects,pk=GROUPS.projects.items,step=Math.min(34,(H-160)/(pk.length+1));
+  if(W<600)pos.mt={x:clamp(cx+1.22*rx,36,W-36)+wob(5),y:cy+.24*ry+wob(7)};
+  else{ /* The Math Tree heads a column beside Projects; the repos fill in below it on hover */
+    const x=Math.min(P.x+110,W-215),y0=clamp(P.y-step*pk.length/2,70,H-90-step*pk.length);
+    pos.mt={x,y:y0};pk.forEach((k,i)=>pos[k.id]={x,y:y0+step*(i+1)});
+  }
+  const R=pos.research,rs=GROUPS.research.items;
+  rs.forEach((k,i)=>pos[k.id]={x:clamp(R.x+(i-(rs.length-1)/2)*Math.min(240,W*.3),90,W-90),y:R.y+Math.min(108,H*.135)});
   for(const id in pos){const n=els[id];n.style.left=pos[id].x+'px';n.style.top=pos[id].y+'px'}
   for(const l of lines){const A=pos[l.dataset.a],B=pos[l.dataset.b];l.setAttribute('x1',A.x);l.setAttribute('y1',A.y);l.setAttribute('x2',B.x);l.setAttribute('y2',B.y)}
+}
+
+/* ---------- child nodes appear while their parent is hovered or focused ---------- */
+const kidEls=[...nodesEl.querySelectorAll('.kid')],kidLines=lines.filter(l=>l.dataset.g);
+let openG=null,closeT=0;
+function setOpen(g){
+  clearTimeout(closeT);if(openG===g)return;openG=g;
+  for(const k of kidEls){const on=k.dataset.g===g;k.classList.toggle('show',on);if(k.tagName==='A')k.tabIndex=on?0:-1}
+  for(const l of kidLines)l.classList.toggle('show',l.dataset.g===g);
+}
+const later=()=>{clearTimeout(closeT);closeT=setTimeout(()=>setOpen(null),350)};
+for(const g in GROUPS)for(const el of [els[g],...kidEls.filter(k=>k.dataset.g===g)]){
+  el.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')setOpen(g)});
+  el.addEventListener('pointerleave',later);
+  el.addEventListener('focusin',()=>setOpen(g));
+  el.addEventListener('focusout',later);
 }
 
 /* ---------- page view ---------- */
@@ -399,17 +455,6 @@ function route(){
 addEventListener('hashchange',route);route();
 
 /* ---------- content bits ---------- */
-const REPOS=[
-  {n:'antimatter-supersymmetry',l:'Python',d:'Can Standard Model antimatter reproduce what supersymmetry is credited with? A free-range agent experiment.'},
-  {n:'muon-g2-forensics',l:'Python',d:''},
-  {n:'MassGap-EnergyLevels',l:'Python',d:'Can electron energy-level and band-gap methods explain the Yang-Mills mass gap? An autonomous agent study.'},
-  {n:'EC-Birefringence',l:'Python',d:'Can Einstein-Cartan torsion explain cosmic birefringence? An autonomous agent study.'},
-  {n:'PMNS-CKM',l:'Python',d:'An autonomous agent search for a relation between the CKM and PMNS mixing matrices.'},
-  {n:'WightmanToAlgebra',l:'Lean 4',d:'Maps the OpenAI Yang-Mills Wightman construction to the Haag-Kastler axioms of algebraic QFT (Fewster-Rejzner), formalised in Lean 4.'},
-  {n:'Timescape-Experiment',l:'Python',d:'Can LLM agents explain dark energy observations with the timescape model and its extensions?'},
-  {n:'The-Observer-Problem',l:'Python',d:'An open-source AI research experiment on the observer problem at cosmological scales.'}
-];
-const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById('repoGrid').innerHTML=REPOS.map(r=>`<a class="panel repo" href="https://github.com/michaelClucas/${esc(r.n)}" target="_blank" rel="noopener"><h4>${esc(r.n)}</h4>${r.d?`<p>${esc(r.d)}</p>`:'<p></p>'}<div class="meta"><span>${esc(r.l)}</span><span>View on GitHub</span></div></a>`).join('');
 const SKILLS=[
   {h:'Software',c:['React','Pixi.js','Python','SQL','HTML','Neo4j','Graph design & traversal']},
