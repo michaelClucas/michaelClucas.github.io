@@ -279,9 +279,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
         <article class="panel contact">
           <h3>Contact</h3>
           <p>Write to me about software engineering, knowledge graphs, mathematical software or The Math Tree.</p>
-          <div class="mail">mclucas.professional@gmail.com <span id="copied" role="status"></span></div>
+          <div class="mail">mlucas25@vt.edu <span id="copied" role="status"></span></div>
           <div class="cta">
-            <a class="btn solid" href="mailto:mclucas.professional@gmail.com">Email me</a>
+            <a class="btn solid" href="mailto:mlucas25@vt.edu">Email me</a>
             <button class="btn" id="copy" type="button">Copy email</button>
             <a class="btn" href="https://www.linkedin.com/in/michael-lucas-ab4b41245" target="_blank" rel="noopener">LinkedIn</a>
           </div>
@@ -307,7 +307,7 @@ document.getElementById('yr').textContent=new Date().getFullYear();
 /* copy email */
 const copyBtn=document.getElementById('copy'),copied=document.getElementById('copied');
 copyBtn.addEventListener('click',async()=>{
-  try{await navigator.clipboard.writeText('mclucas.professional@gmail.com');copied.textContent='Copied'}
+  try{await navigator.clipboard.writeText('mlucas25@vt.edu');copied.textContent='Copied'}
   catch(e){copied.textContent='Select the address above to copy'}
   setTimeout(()=>copied.textContent='',2500);
 });
