@@ -42,7 +42,10 @@ main,header,footer{position:relative;z-index:1}
 header{position:sticky;top:0;z-index:5;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--line)}
 .nav{max-width:1180px;margin:0 auto;padding:12px max(5vw,16px);display:flex;align-items:center;gap:20px;flex-wrap:wrap}
 .mark{display:flex;align-items:center;gap:10px;font:900 17px var(--sans);color:var(--ink);text-decoration:none}
-.mark svg{width:24px;height:24px}
+.logo{display:inline-block;flex:none;background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABABAMAAABYR2ztAAAAMFBMVEUAAAAMx+cZttIA+vwLs7cUsNwUvNsPvt0Uwd4FfX0Af/8HfbZKmK4AAP9pcXf/AAAVND6RAAAAEHRSTlMA9lUCBxqd46MCAgQKAQUB18miPwAABAdJREFUeNq9lV9sFFUUxn8zd2akFto5A0uXRHCHiKkhKZcsaCQCgyVoAilbKsaIJBsB9cEESHzzxRp4ErHENzCxROMLITYRHoh/UqNGJTbZoCBgNC20BYXY2WJhd7vb9WG77hS6+ub3NOfMd8/9zrnnnmsQRUPxhdjlYF/UZcwg6GyIkS1FXWbUUOdDJ11enJrhm2GYTvzUK/FfrtUjtD16bajDOD06WW+LfeTMq/0U6mp4NzQ+HUiXnboa/hh2ChNfdDQO1ovA+3x8g1upWeuQHAB064OFBQfuVM0oulAZUPgeGpRm9cz/io0AtHd6NqCbv2bGRvS0trypMhD4ngVqbmvLQRXVoMrNsPObAYKh7HiRZOx7aHYzABYAa4fC7Y3Hs9V4pUXO1hMTw5E0y2nr6AV7rZ4W9JO786hrRAo1b3T54thnjcvC6z1n8vkps3zxt/Yf1O1ahNs5cIE0PVVdIU6kkqU17ukTW6G34rMVWz7fbFjRTvLl4f2eqqapuxcuFc+KiFQj3Oi1slBpR3dwcoyO9yJ1aCi+6nC02c0EQ9nxol1qfqnAlV8zteM2Ji8Nvdx0dngqkc3npzpyORnra8sN1iJYpjwSZsP1IUPZ8bI518rdEmvJQC3CYWf455tjc0YuHz6Tz61dMThvzRzjzu+TNZF9mYIxuS5VXA8w5dpX+1xt5aNpdscsko6kte/ZjryTJDnaEmRq3WBJuhf1hCxs8D3ty1cay5RE6p/TNAfW9w9S+ivob4FzzVZQoqzSY2FVg2pbhQ7hx1NMaLbSeBJKx9zTqreqAEN6AAJffG+6xoHvoSppqpu72y5dHQVGxuZMqdLepovAogV/7ijGr2OAzobOZH4CQHeGzvEbAxrQfj9GtoSJdS50ni9v0wDqsY8KxZUaUHa/ky4vDgC9QRqelnQA0GCJpDSA5cjuKxJTmCRco/Bt2u0CuLPFNT7JAKzo51CHi4lJmOFJ3/2w0gm74EilsV+/b/5DlMpA0BnHknSS6eQqjZR0JKA7ZgGPfyd7WsWrXLUqwcaXF5+VQwpQtoiIvGFHCXpUREQCjUnprQA6ObI5cp/bzy+nBYyz07dv6TI6xSOoRrDxJca2pYNBhX8Stjd1y0FbVwj3p56TOF21+aSe2UhgiiRUhRCYIgmLjZt1dIKkNkk81dXne9Yqu1t22/quEYSFLx6B76nKB/dgtd0tB5Tv6U0ST3UxC1LjIgnfs0WwZ52TZ9YFjMMDGPOOMStsq1ukReJBO3XwgSmyXxKq7jBPdzwFr428TV0ofO+uCTrzzaK96cvxInW3gFLm7qAm/4H/naDmw0r9rws2ePeUJmoYe5Zc2JHNlust790gIhKz6mrYZTtp0ntXRH1/A5oWMwvOnqdCAAAAAElFTkSuQmCC) center/contain no-repeat}
+.mark .logo{width:28px;height:28px}
+.mt{display:flex;align-items:center;gap:12px}
+.mt .logo{width:40px;height:40px}
 .links{display:flex;gap:4px 18px;flex-wrap:wrap;margin-left:auto;font:300 15px var(--sans)}
 .links a{color:var(--muted);text-decoration:none;padding:10px 0}
 .links a:hover{color:var(--acc)}
@@ -138,7 +141,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 <header>
   <nav class="nav" aria-label="Main">
     <a class="mark" href="#top">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21v-7M12 14 6 8M12 14l6-6M12 8V3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" style="color:var(--acc)"/><circle cx="12" cy="3" r="1.8" fill="var(--acc)"/><circle cx="6" cy="8" r="1.8" fill="var(--acc)"/><circle cx="18" cy="8" r="1.8" fill="var(--acc)"/></svg>
+      <span class="logo" aria-hidden="true"></span>
       Michael Lucas
     </a>
     <div class="links">
@@ -231,7 +234,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
         <article class="panel feat">
           <svg id="tree" viewBox="0 0 640 300" role="img" aria-label="A small dependency graph: axioms lead to lemmas, which lead to a theorem"></svg>
           <div class="txt">
-            <h3>The Math Tree</h3>
+            <h3 class="mt"><span class="logo" role="img" aria-label="The Math Tree logo"></span>The Math Tree</h3>
             <p class="kind">Arkheion · founder &amp; project lead · public beta</p>
             <p>A logic-driven map of mathematics. Every axiom, definition, lemma and theorem is a node; every dependency is an edge. You can follow any result back to its foundations, or see what it unlocks.</p>
             <div class="chips"><span class="chip">Graph architecture</span><span class="chip">React</span><span class="chip">Pixi.js</span><span class="chip">Neo4j</span><span class="chip">Azure</span></div>
@@ -303,6 +306,9 @@ const SKILLS=[
 ];
 document.getElementById('skillGrid').innerHTML=SKILLS.map(s=>`<div class="panel sk"><h3>${s.h}</h3><div class="chips">${s.c.map(x=>`<span class="chip">${x.replace(/&/g,'&amp;')}</span>`).join('')}</div></div>`).join('');
 document.getElementById('yr').textContent=new Date().getFullYear();
+
+/* favicon from the same embedded Math Tree logo */
+const fav=document.createElement('link');fav.rel='icon';fav.href=getComputedStyle(document.querySelector('.logo')).backgroundImage.slice(5,-2);document.head.appendChild(fav);
 
 /* copy email */
 const copyBtn=document.getElementById('copy'),copied=document.getElementById('copied');
