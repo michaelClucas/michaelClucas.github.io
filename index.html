@@ -64,6 +64,8 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset
 .gn.kid.eqn small{margin:0;max-width:26ch;font-size:13px}
 .gn.kid.eqn b{font:italic 400 clamp(16px,1.6vw,19px)/1.2 var(--serif);color:var(--ink)}
 a.gn.kid.eqn{cursor:pointer}
+.gn.kid.eqn.up b{font-style:normal}
+.gn.kid.eqn.up .katex{font-size:1.05em}
 .gn.kid.eqn:not(a):hover .dot{transform:none;background:var(--bg);box-shadow:none}
 .gn.kid.eqn:not(a):hover b{color:var(--ink)}
 .ob{text-decoration:overline;text-decoration-thickness:1px}
@@ -197,6 +199,7 @@ footer{max-width:1100px;margin:0 auto;padding:18px max(4vw,14px) 30px;font:300 1
 }
 @media(prefers-reduced-motion:reduce){#graph,body.paged #pageview{transition:none;animation:none}}
 </style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" crossorigin="anonymous">
 </head>
 <body>
 <canvas id="field" aria-hidden="true"></canvas>
@@ -383,7 +386,7 @@ const GROUPS={
   research:{items:[
     {id:'sch',eq:'Ĥψ = Eψ',note:'Found in 10th grade. Still working to “understand” it.',href:''},
     /* placeholder for the set of papers in progress */
-    {id:'rchho',eq:'ℝ ⊗ ℂ ⊗ ℍ ⊗ 𝕆',note:'A set of papers I am finishing now.',href:''},
+    {id:'rchho',up:1,eq:'<span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7722em;vertical-align:-0.0833em;"></span><span class="mord mathbb">R</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⊗</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7722em;vertical-align:-0.0833em;"></span><span class="mord mathbb">C</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⊗</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7722em;vertical-align:-0.0833em;"></span><span class="mord mathbb">H</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⊗</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8556em;vertical-align:-0.1667em;"></span><span class="mord mathbb">O</span></span></span></span>',note:'A set of papers I am finishing now.',href:''},
     {id:'ein',eq:'G<sub>μν</sub> = 8πT<sub>μν</sub>',note:'Five years in and out of undergrad understanding GR.',href:''}
   ]}
 };
@@ -397,7 +400,7 @@ nodesEl.innerHTML=
   `<a class="gn me" href="#about" data-id="me"><span class="logo" aria-hidden="true"></span><h1>Michael <b>Lucas</b></h1><p>Software engineer · founder of Arkheion</p></a>`+
   PAGES.map(p=>`<a class="gn${p.now?' now':''}" href="#${p.id}" data-id="${p.id}"><span class="dot"></span><b>${p.t}</b><small>${p.d}</small></a>`+
     (p.id==='projects'?`<a class="gn ext" href="${MT.href}" target="_blank" rel="noopener" data-id="mt"><span class="dot logo"></span><b>${MT.t}</b></a>`:'')+
-    (GROUPS[p.id]?.items||[]).map(k=>{const cls=`gn kid${k.eq?' eqn':''}`,inner=`<span class="dot"></span><b>${k.eq||esc(k.t)}</b>${k.note?`<small>${esc(k.note)}</small>`:''}`;
+    (GROUPS[p.id]?.items||[]).map(k=>{const cls=`gn kid${k.eq?' eqn':''}${k.up?' up':''}`,inner=`<span class="dot"></span><b>${k.eq||esc(k.t)}</b>${k.note?`<small>${esc(k.note)}</small>`:''}`;
       return k.href?`<a class="${cls}" href="${k.href}" target="_blank" rel="noopener" data-id="${k.id}" data-g="${p.id}" tabindex="-1">${inner}</a>`
         :`<span class="${cls}" data-id="${k.id}" data-g="${p.id}">${inner}</span>`}).join('')).join('');
 
