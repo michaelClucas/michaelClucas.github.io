@@ -334,9 +334,9 @@ footer{max-width:1100px;margin:0 auto;padding:18px max(4vw,14px) 30px;font:300 1
       <div class="two">
         <article class="panel contact">
           <h3>Email</h3>
-          <div class="mail">mlucas25@vt.edu <span id="copied" role="status"></span></div>
+          <div class="mail">mclucas25@vt.edu <span id="copied" role="status"></span></div>
           <div class="cta">
-            <a class="btn solid" href="mailto:mlucas25@vt.edu">Email me</a>
+            <a class="btn solid" href="mailto:mclucas25@vt.edu">Email me</a>
             <button class="btn" id="copy" type="button">Copy email</button>
             <a class="btn" href="https://www.linkedin.com/in/michael-lucas-ab4b41245" target="_blank" rel="noopener">LinkedIn</a>
             <a class="btn" href="https://www.instagram.com/thearchitectofmath/" target="_blank" rel="noopener">Instagram</a>
@@ -488,7 +488,7 @@ document.getElementById('yr').textContent=new Date().getFullYear();
 const fav=document.createElement('link');fav.rel='icon';fav.href=getComputedStyle(document.querySelector('.logo')).backgroundImage.slice(5,-2);document.head.appendChild(fav);
 const copyBtn=document.getElementById('copy'),copied=document.getElementById('copied');
 copyBtn.addEventListener('click',async()=>{
-  try{await navigator.clipboard.writeText('mlucas25@vt.edu');copied.textContent='Copied'}
+  try{await navigator.clipboard.writeText('mclucas25@vt.edu');copied.textContent='Copied'}
   catch(e){copied.textContent='Select the address above to copy'}
   setTimeout(()=>copied.textContent='',2500);
 });
