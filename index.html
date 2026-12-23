@@ -69,6 +69,12 @@ a.gn.kid.eqn{cursor:pointer}
 .gn.kid.eqn.up .katex{font-size:1.05em}
 .gn.kid.eqn:not(a):hover .dot{transform:none;background:var(--bg);box-shadow:none}
 .gn.kid.eqn:not(a):hover b{color:var(--ink)}
+.gn.kid.fresh:hover,.gn.kid.fresh:focus-visible{z-index:2}
+.gn.kid.fresh .dot{border-color:var(--now);background:var(--now);animation:flash 1.2s ease-in-out infinite}
+.gn.kid.fresh:hover .dot,.gn.kid.fresh:focus-visible .dot{box-shadow:0 0 22px var(--now)}
+@keyframes flash{0%,100%{background:var(--now);box-shadow:0 0 16px 3px var(--now)}50%{background:var(--bg);box-shadow:none}}
+.tip{position:absolute;left:26px;bottom:calc(100% + 2px);padding:5px 10px;border:1px solid var(--now);border-radius:4px;background:var(--bg);color:var(--ink);font:300 13px/1.3 var(--sans);white-space:nowrap;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .15s}
+.gn:hover>.tip,.gn:focus-visible>.tip{opacity:1;visibility:visible}
 .ob{text-decoration:overline;text-decoration-thickness:1px}
 #graph .edge.kid{opacity:0;transition:opacity .25s}
 #graph .edge.kid.show{opacity:1}
@@ -198,7 +204,7 @@ footer{max-width:1100px;margin:0 auto;padding:18px max(4vw,14px) 30px;font:300 1
   .path>li{padding-left:34px}.path::before{left:7px}.path>li::before{left:0}
   .job,.txt,.edu,.contact{padding:18px}
 }
-@media(prefers-reduced-motion:reduce){#graph,body.paged #pageview{transition:none;animation:none}}
+@media(prefers-reduced-motion:reduce){.gn.kid.fresh .dot{animation:none;box-shadow:0 0 16px var(--now)}#graph,body.paged #pageview{transition:none;animation:none}}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" crossorigin="anonymous">
 </head>
@@ -373,18 +379,19 @@ const REPOS=[
   {n:'MassGap-EnergyLevels',l:'Python',d:'Can electron energy-level and band-gap methods explain the Yang-Mills mass gap? An autonomous agent study.'},
   {n:'EC-Birefringence',l:'Python',d:'Can Einstein-Cartan torsion explain cosmic birefringence? An autonomous agent study.'},
   {n:'PMNS-CKM',l:'Python',d:'An autonomous agent search for a relation between the CKM and PMNS mixing matrices.'},
-  {n:'WightmanToAlgebra',l:'Lean 4',d:'Maps the OpenAI Yang-Mills Wightman construction to the Haag-Kastler axioms of algebraic QFT (Fewster-Rejzner), formalised in Lean 4.'},
+  {n:'WightmanToAlgebra',tip:'Just finished this one',l:'Lean 4',d:'Maps the OpenAI Yang-Mills Wightman construction to the Haag-Kastler axioms of algebraic QFT (Fewster-Rejzner), formalised in Lean 4.'},
   {n:'Timescape-Experiment',l:'Python',d:'Can LLM agents explain dark energy observations with the timescape model and its extensions?'},
   {n:'The-Observer-Problem',l:'Python',d:'An open-source AI research experiment on the observer problem at cosmological scales.'}
 ];
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* The Math Tree: always visible, anchored to Projects */
 const MT={id:'mt',t:'themathtree.net',href:'https://themathtree.net'};
+/* a repo with a tip flashes and shows that text on hover */
 /* child nodes, shown while their parent page node is hovered or focused.
    Projects: a column beside it, under The Math Tree. Research: a row below it.
    Equations (and later publications): give one an href, for example a paper PDF, and it becomes a link */
 const GROUPS={
-  projects:{items:REPOS.map(r=>({id:'r-'+r.n,t:r.n,href:'https://github.com/michaelClucas/'+r.n}))},
+  projects:{items:REPOS.map(r=>({id:'r-'+r.n,t:r.n,tip:r.tip,href:'https://github.com/michaelClucas/'+r.n}))},
   contact:{items:[
     {id:'c-mail',t:'mclucas25@vt.edu',href:'mailto:mclucas25@vt.edu'},
     {id:'c-ig',t:'Instagram',href:'https://www.instagram.com/thearchitectofmath/'},
@@ -407,8 +414,8 @@ nodesEl.innerHTML=
   `<a class="gn me" href="#about" data-id="me"><span class="logo" aria-hidden="true"></span><h1>Michael <b>Lucas</b></h1><p>Software engineer · founder of Arkheion</p></a>`+
   PAGES.map(p=>`<a class="gn${p.now?' now':''}" href="#${p.id}" data-id="${p.id}"><span class="dot"></span><b>${p.t}</b><small>${p.d}</small></a>`+
     (p.id==='projects'?`<a class="gn ext" href="${MT.href}" target="_blank" rel="noopener" data-id="mt"><span class="dot logo"></span><b>${MT.t}</b></a>`:'')+
-    (GROUPS[p.id]?.items||[]).map(k=>{const cls=`gn kid${k.eq?' eqn':''}${k.up?' up':''}${p.id==='contact'?' left':''}`,inner=`<span class="dot"></span><b>${k.eq||esc(k.t)}</b>${k.note?`<small>${esc(k.note)}</small>`:''}`;
-      return k.href?`<a class="${cls}" href="${k.href}" target="_blank" rel="noopener" data-id="${k.id}" data-g="${p.id}" tabindex="-1">${inner}</a>`
+    (GROUPS[p.id]?.items||[]).map(k=>{const cls=`gn kid${k.eq?' eqn':''}${k.up?' up':''}${p.id==='contact'?' left':''}${k.tip?' fresh':''}`,inner=`<span class="dot"></span><b>${k.eq||esc(k.t)}</b>${k.note?`<small>${esc(k.note)}</small>`:''}${k.tip?`<span class="tip" role="tooltip" id="tip-${k.id}">${esc(k.tip)}</span>`:''}`;
+      return k.href?`<a class="${cls}" href="${k.href}" target="_blank" rel="noopener" data-id="${k.id}" data-g="${p.id}"${k.tip?` aria-describedby="tip-${k.id}"`:''} tabindex="-1">${inner}</a>`
         :`<span class="${cls}" data-id="${k.id}" data-g="${p.id}">${inner}</span>`}).join('')).join('');
 
 const EDGES=[...PAGES.map(p=>['me',p.id,0]),...LINKS.map(([a,b])=>[a,b,0]),['projects','mt',1],
