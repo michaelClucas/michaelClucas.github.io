@@ -391,7 +391,7 @@ const MT={id:'mt',t:'themathtree.net',href:'https://themathtree.net'};
 /* a repo with a tip flashes and shows that text on hover */
 /* child nodes, shown while their parent page node is hovered or focused.
    Projects: a column beside it, under The Math Tree. Research: a row below it.
-   Equations (and later publications): give one an href, for example a paper PDF, and it becomes a link */
+   Equations link to About, where they are described; an href can also be external, for example a paper PDF */
 const GROUPS={
   projects:{items:REPOS.map(r=>({id:'r-'+r.n,t:r.n,tip:r.tip,href:'https://github.com/michaelClucas/'+r.n}))},
   contact:{items:[
@@ -400,10 +400,10 @@ const GROUPS={
     {id:'c-li',t:'LinkedIn',href:'https://www.linkedin.com/in/michael-lucas-ab4b41245/'}
   ]},
   research:{items:[
-    {id:'sch',eq:'Ĥψ = Eψ',note:'Found in 10th grade. Still working to “understand” it.',href:''},
+    {id:'sch',eq:'Ĥψ = Eψ',note:'Found in 10th grade. Still working to “understand” it.',href:'#about'},
     /* placeholder for the set of papers in progress */
-    {id:'rchho',up:1,eq:'<span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7722em;vertical-align:-0.0833em;"></span><span class="mord mathbb">R</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⊗</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7722em;vertical-align:-0.0833em;"></span><span class="mord mathbb">C</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⊗</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7722em;vertical-align:-0.0833em;"></span><span class="mord mathbb">H</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⊗</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8556em;vertical-align:-0.1667em;"></span><span class="mord mathbb">O</span></span></span></span>',note:'A set of papers I am finishing now.',href:''},
-    {id:'ein',eq:'G<sub>μν</sub> = 8π(T<sub>μν</sub> + U<sub>μν</sub>)',note:'Five years in and out of undergrad understanding GR. U is the torsion correction to T.',href:''}
+    {id:'rchho',up:1,eq:'<span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7722em;vertical-align:-0.0833em;"></span><span class="mord mathbb">R</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⊗</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7722em;vertical-align:-0.0833em;"></span><span class="mord mathbb">C</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⊗</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7722em;vertical-align:-0.0833em;"></span><span class="mord mathbb">H</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⊗</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8556em;vertical-align:-0.1667em;"></span><span class="mord mathbb">O</span></span></span></span>',note:'A set of papers I am finishing now.',href:'#about'},
+    {id:'ein',eq:'G<sub>μν</sub> = 8π(T<sub>μν</sub> + U<sub>μν</sub>)',note:'Five years in and out of undergrad understanding GR. U is the torsion correction to T.',href:'#about'}
   ]}
 };
 /* edges between pages (besides every page linking to the centre) */
@@ -417,7 +417,7 @@ nodesEl.innerHTML=
   PAGES.map(p=>`<a class="gn${p.now?' now':''}" href="#${p.id}" data-id="${p.id}"><span class="dot"></span><b>${p.t}</b><small>${p.d}</small></a>`+
     (p.id==='projects'?`<a class="gn ext" href="${MT.href}" target="_blank" rel="noopener" data-id="mt"><span class="dot logo"></span><b>${MT.t}</b></a>`:'')+
     (GROUPS[p.id]?.items||[]).map(k=>{const cls=`gn kid${k.eq?' eqn':''}${k.up?' up':''}${p.id==='contact'?' left':''}${k.tip?' fresh':''}`,inner=`<span class="dot"></span><b>${k.eq||esc(k.t)}</b>${k.note?`<small>${esc(k.note)}</small>`:''}${k.tip?`<span class="tip" role="tooltip" id="tip-${k.id}">${esc(k.tip)}</span>`:''}`;
-      return k.href?`<a class="${cls}" href="${k.href}" target="_blank" rel="noopener" data-id="${k.id}" data-g="${p.id}"${k.tip?` aria-describedby="tip-${k.id}"`:''} tabindex="-1">${inner}</a>`
+      return k.href?`<a class="${cls}" href="${k.href}"${k.href[0]==='#'?'':' target="_blank" rel="noopener"'} data-id="${k.id}" data-g="${p.id}"${k.tip?` aria-describedby="tip-${k.id}"`:''} tabindex="-1">${inner}</a>`
         :`<span class="${cls}" data-id="${k.id}" data-g="${p.id}">${inner}</span>`}).join('')).join('');
 
 const EDGES=[...PAGES.map(p=>['me',p.id,0]),...LINKS.map(([a,b])=>[a,b,0]),['projects','mt',1],
