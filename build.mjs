@@ -102,7 +102,7 @@ const BLOG_CSS = `
 .post hr{border:0;border-top:1px solid var(--line);margin:36px 0}
 .post .katex-block{overflow-x:auto;overflow-y:hidden;padding:4px 0}
 .post .katex-display>.katex>.katex-html{min-width:max-content}
-.post .katex-display>.katex>.katex-html:has(>.tag){padding:0 3em}
+.post .katex-display>.katex>.katex-html:has(>.katex-tag){padding:0 3em}
 .postdate{font:300 14px var(--sans);color:var(--dim);margin:0 0 28px}
 .posts{display:grid;gap:16px;max-width:760px}
 .posts a{display:block;padding:20px 24px;color:var(--ink);text-decoration:none;transition:border-color .2s}
