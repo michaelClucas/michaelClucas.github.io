@@ -1,69 +1,24 @@
 // Builds the whole site into _site/: index.html and other root files are copied as they are,
 // and each posts/*.md becomes a page under /blog/. Pass --drafts to include posts/drafts/ (local preview only).
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import markdownIt from 'markdown-it';
-import katex from 'katex';
-import katexPlugin from '@vscode/markdown-it-katex';
+import { buildSync } from 'esbuild';
+import { articleHtml, formatDate, katexVersion, renderPost } from './render.mjs';
 
 const SITE = 'https://michaelclucas.github.io';
 const OUT = '_site';
-const NOT_PUBLISHED = new Set(['.git', '.github', '.gitignore', 'node_modules', OUT, 'posts', 'build.mjs', 'package.json', 'package-lock.json', 'README.md']);
+const NOT_PUBLISHED = new Set(['.git', '.github', '.gitignore', 'node_modules', OUT, 'posts', 'build.mjs', 'render.mjs', 'editor', 'package.json', 'package-lock.json', 'README.md']);
 const withDrafts = process.argv.includes('--drafts');
 
 const errors = [];
-let current = '';
-
-const md = markdownIt({ html: true, linkify: true, typographer: true });
-md.use(katexPlugin.default ?? katexPlugin, {
-  enableBareBlocks: true,
-  enableFencedBlocks: true,
-  katex: {
-    renderToString(tex, opts) {
-      try {
-        return katex.renderToString(tex, { ...opts, throwOnError: true, strict: 'ignore' });
-      } catch (e) {
-        errors.push(`${current}: ${e.message}`);
-        throw e;
-      }
-    }
-  }
-});
-// posts/images/x.png is written as images/x.png in a post, or ../images/x.png in a draft
-const defaultImage = md.renderer.rules.image;
-md.renderer.rules.image = (tokens, i, ...rest) => {
-  const src = tokens[i].attrGet('src').replace(/^(\.\.?\/)*images\//, '/blog/images/');
-  if (src.startsWith('/blog/images/') && !existsSync('posts/images/' + decodeURIComponent(src.slice(13)))) errors.push(`${current}: image not found: ${src.slice(6)}`);
-  tokens[i].attrSet('src', src);
-  return defaultImage(tokens, i, ...rest);
-};
 
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 function readPosts(dir, draft) {
   return readdirSync(dir).filter(f => f.endsWith('.md') && !f.startsWith('_')).map(f => {
-    current = `${dir}/${f}`;
-    const text = readFileSync(current, 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
-    const m = text.match(/^---\n([\s\S]*?)\n---(?:\n|$)/);
-    // Plain "key: value" lines, so titles may contain colons and backslashes without quoting
-    const meta = Object.fromEntries((m?.[1] ?? '').split('\n').flatMap(l => {
-      const kv = l.match(/^(\w+):\s*(.*?)\s*$/);
-      return kv ? [[kv[1].toLowerCase(), kv[2].replace(/^(["'])(.*)\1$/, '$2')]] : [];
-    }));
-    const slug = f.slice(0, -3).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    const date = new Date(`${meta.date}T12:00:00Z`);
-    const validDate = /^\d{4}-\d\d-\d\d$/.test(meta.date ?? '') && !isNaN(date);
-    if (!meta.title) errors.push(`${current}: needs a "title:" line between the --- lines at the top`);
-    if (!validDate) errors.push(`${current}: needs a "date: YYYY-MM-DD" line between the --- lines at the top`);
-    if (!slug || slug === 'images') errors.push(`${current}: rename the file, its name becomes the post's address`);
-    const title = meta.title ?? '';
-    const description = meta.description ?? '';
-    return {
-      file: current, slug, draft, title, description,
-      date: validDate ? date : new Date(0),
-      titleHtml: md.renderInline(title),
-      descriptionHtml: md.renderInline(description),
-      body: md.render(m ? text.slice(m[0].length) : text)
-    };
+    const file = `${dir}/${f}`;
+    const post = renderPost(f, readFileSync(file, 'utf8'), name => existsSync(`posts/images/${name}`));
+    errors.push(...post.errors.map(e => `${file}: ${e}`));
+    return { ...post, file, draft };
   });
 }
 
@@ -111,9 +66,9 @@ const BLOG_CSS = `
 .posts p{margin:8px 0 0;color:var(--muted)}
 .posts .postdate{margin:4px 0 0;color:var(--dim)}
 `;
-const when = p => new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(p.date) + (p.draft ? ' · Draft' : '');
+const when = p => formatDate(p.date) + (p.draft ? ' · Draft' : '');
 
-const layout = ({ title, description, path, type, main, edges }) => `<!DOCTYPE html>
+const layout = ({ title, description = '', path, type = 'website', main, edges = [], head = '' }) => `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -128,8 +83,8 @@ ${description ? `<meta name="description" content="${esc(description)}">\n<meta 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 ${fonts}
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@${katex.version}/dist/katex.min.css" crossorigin="anonymous">
-<style>${style}${BLOG_CSS}</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@${katexVersion}/dist/katex.min.css" crossorigin="anonymous">
+<style>${style}${BLOG_CSS}</style>${head}
 </head>
 <body class="paged">
 <div class="veil" aria-hidden="true"></div>
@@ -140,8 +95,8 @@ ${fonts}
   </div></header>
   <main>
 ${main}
-    <div class="edges"><h3>Connected nodes</h3><div>${edges.map(([href, t]) => `<a href="${href}"><i></i>${t}</a>`).join('')}</div></div>
-  </main>
+${edges.length ? `    <div class="edges"><h3>Connected nodes</h3><div>${edges.map(([href, t]) => `<a href="${href}"><i></i>${t}</a>`).join('')}</div></div>
+` : ''}  </main>
   <footer><span>© ${new Date().getFullYear()} Michael Lucas</span><span>Phoenix, Arizona</span></footer>
 </div>
 </body>
@@ -157,7 +112,7 @@ for (const p of posts) {
   mkdirSync(`${OUT}/blog/${p.slug}`);
   writeFileSync(`${OUT}/blog/${p.slug}/index.html`, layout({
     title: p.title, description: p.description, path: `/blog/${p.slug}/`, type: 'article',
-    main: `<article class="post"><h1>${p.titleHtml}</h1><p class="postdate">${when(p)}</p>\n${p.body}</article>`,
+    main: `<article class="post">${articleHtml(p, p.draft)}</article>`,
     edges: [['/blog/', 'All posts'], ['/', 'Whole graph']]
   }));
 }
@@ -178,4 +133,18 @@ writeFileSync(`${OUT}/blog/feed.xml`, `<?xml version="1.0" encoding="UTF-8"?>
 ${posts.map(p => `<item><title>${esc(p.title)}</title><link>${SITE}/blog/${p.slug}/</link><guid>${SITE}/blog/${p.slug}/</guid><pubDate>${p.date.toUTCString()}</pubDate>${p.description ? `<description>${esc(p.description)}</description>` : ''}</item>`).join('\n')}
 </channel></rss>
 `);
+// The editor at /blog/edit/. Its CSP allows only its own script and GitHub's API, because it holds a token.
+mkdirSync(`${OUT}/blog/edit`);
+buildSync({ entryPoints: ['editor/editor.mjs'], outfile: `${OUT}/blog/edit/editor.js`, bundle: true, minify: true, format: 'esm', target: 'es2022', logLevel: 'warning' });
+const csp = (scripts, connect) => `<meta http-equiv="Content-Security-Policy" content="script-src ${scripts}; connect-src ${connect}; object-src 'none'; base-uri 'none'; form-action 'none'">`;
+writeFileSync(`${OUT}/blog/edit/index.html`, layout({
+  title: 'Edit', path: '/blog/edit/',
+  head: `${csp("'self'", 'https://api.github.com')}\n<meta name="robots" content="noindex">\n<style>${readFileSync('editor/editor.css', 'utf8')}</style>\n<script type="module" src="editor.js"></script>`,
+  main: readFileSync('editor/editor.html', 'utf8')
+}));
+writeFileSync(`${OUT}/blog/edit/preview.html`, layout({
+  title: 'Preview', path: '/blog/edit/preview.html',
+  head: `${csp("'none'", "'none'")}\n<meta name="robots" content="noindex">\n<style>.bar,footer{display:none}main{padding:24px}</style>`,
+  main: '<article class="post"></article>'
+}));
 console.log(`Built ${posts.length} post(s) into ${OUT}/`);
