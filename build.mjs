@@ -55,6 +55,8 @@ const BLOG_CSS = `
 .post table{display:block;overflow-x:auto;border-collapse:collapse}
 .post th,.post td{padding:6px 14px;border:1px solid var(--line);text-align:left}
 .post hr{border:0;border-top:1px solid var(--line);margin:36px 0}
+.post li.task{list-style:none}
+.post li.task input{width:16px;height:16px;margin:0 8px 0 -24px;vertical-align:-2px;accent-color:var(--acc)}
 .post .katex-block{overflow-x:auto;overflow-y:hidden;padding:4px 0}
 .post .katex-display>.katex>.katex-html{min-width:max-content}
 .post .katex-display>.katex>.katex-html:has(>.katex-tag){padding:0 3em}

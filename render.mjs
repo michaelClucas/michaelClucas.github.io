@@ -34,6 +34,20 @@ md.renderer.rules.image = (tokens, i, ...rest) => {
   return defaultImage(tokens, i, ...rest);
 };
 
+// "- [ ] item" and "- [x] item" become checkboxes
+md.core.ruler.after('inline', 'task_list', ({ tokens, Token }) => {
+  for (let i = 2; i < tokens.length; i++) {
+    const first = tokens[i].children?.[0];
+    const m = tokens[i].type === 'inline' && tokens[i - 2].type === 'list_item_open' && first?.type === 'text' && first.content.match(tokens[i].children.length > 1 ? /^\[([ xX])\]\s+/ : /^\[([ xX])\](?:\s+|$)/);
+    if (!m) continue;
+    first.content = first.content.slice(m[0].length);
+    const box = new Token('html_inline', '', 0);
+    box.content = `<input type="checkbox" disabled${m[1] === ' ' ? '' : ' checked'}> `;
+    tokens[i].children.unshift(box);
+    tokens[i - 2].attrJoin('class', 'task');
+  }
+});
+
 export const slugify = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 export const formatDate = date => new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(date);
