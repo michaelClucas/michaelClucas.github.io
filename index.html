@@ -373,7 +373,8 @@ const PAGES=[
   {id:'projects',t:'Projects', d:'The Math Tree · GitHub repos',a:30},
   {id:'research',t:'Research', d:'String theory · chemistry',      a:90},
   {id:'skills',  t:'Skills',   d:'Software to mathematics',        a:150},
-  {id:'contact', t:'Contact',  d:'Email · Instagram · LinkedIn',   a:210}
+  {id:'contact', t:'Contact',  d:'Email · Instagram · LinkedIn',   a:210},
+  {id:'blog',    t:'Blog',     d:'Notes and posts',                a:240, href:'/blog/'} /* built from posts/ by build.mjs */
 ];
 const REPOS=[
   {n:'WightmanToAlgebra',tip:'Just finished this one',l:'Lean 4',d:'Maps the OpenAI Yang-Mills Wightman construction to the Haag-Kastler axioms of algebraic QFT (Fewster-Rejzner), formalised in Lean 4.'},
@@ -407,14 +408,14 @@ const GROUPS={
   ]}
 };
 /* edges between pages (besides every page linking to the centre) */
-const LINKS=[['about','work'],['work','projects'],['projects','research'],['research','skills'],['skills','work'],['about','contact']];
+const LINKS=[['about','work'],['work','projects'],['projects','research'],['research','skills'],['skills','work'],['about','blog'],['blog','contact']];
 const nbr=id=>[...new Set(LINKS.flatMap(([a,b])=>a===id?[b]:b===id?[a]:[]))];
 const byId=Object.fromEntries(PAGES.map(p=>[p.id,p]));
 
 const nodesEl=document.getElementById('nodes'),edgesEl=document.getElementById('edges');
 nodesEl.innerHTML=
   `<a class="gn me" href="#about" data-id="me"><span class="logo" aria-hidden="true"></span><h1>Michael <b>Lucas</b></h1><p>Software engineer · founder of Arkheion</p></a>`+
-  PAGES.map(p=>`<a class="gn${p.now?' now':''}" href="#${p.id}" data-id="${p.id}"><span class="dot"></span><b>${p.t}</b><small>${p.d}</small></a>`+
+  PAGES.map(p=>`<a class="gn${p.now?' now':''}" href="${p.href||'#'+p.id}" data-id="${p.id}"><span class="dot"></span><b>${p.t}</b><small>${p.d}</small></a>`+
     (p.id==='projects'?`<a class="gn ext" href="${MT.href}" target="_blank" rel="noopener" data-id="mt"><span class="dot logo"></span><b>${MT.t}</b></a>`:'')+
     (GROUPS[p.id]?.items||[]).map(k=>{const cls=`gn kid${k.eq?' eqn':''}${k.up?' up':''}${p.id==='contact'?' left':''}${k.tip?' fresh':''}`,inner=`<span class="dot"></span><b>${k.eq||esc(k.t)}</b>${k.note?`<small>${esc(k.note)}</small>`:''}${k.tip?`<span class="tip" role="tooltip" id="tip-${k.id}">${esc(k.tip)}</span>`:''}`;
       return k.href?`<a class="${cls}" href="${k.href}"${k.href[0]==='#'?'':' target="_blank" rel="noopener"'} data-id="${k.id}" data-g="${p.id}"${k.tip?` aria-describedby="tip-${k.id}"`:''} tabindex="-1">${inner}</a>`
@@ -468,17 +469,18 @@ for(const g in GROUPS)for(const el of [els[g],...kidEls.filter(k=>k.dataset.g===
 
 /* ---------- page view ---------- */
 const chain=document.getElementById('chain');
-chain.innerHTML=PAGES.map(p=>`<a href="#${p.id}" data-id="${p.id}" aria-label="${p.t}" title="${p.t}"><i></i><span>${p.t}</span></a>`).join('');
+chain.innerHTML=PAGES.map(p=>`<a href="${p.href||'#'+p.id}" data-id="${p.id}" aria-label="${p.t}" title="${p.t}"><i></i><span>${p.t}</span></a>`).join('');
 const pe=document.querySelector('#pageEdges div');
 function route(){
   const id=location.hash.slice(1);
   const page=byId[id];
+  if(page?.href){location.replace(page.href);return}
   document.body.classList.toggle('paged',!!page);
   if(!page){document.title='Michael Lucas';return}
   document.querySelectorAll('.page').forEach(s=>s.classList.toggle('on',s.id==='p-'+id));
   chain.querySelectorAll('a').forEach(a=>{if(a.dataset.id===id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   chain.querySelector(`[data-id="${id}"]`).scrollIntoView({inline:'center',block:'nearest'});
-  pe.innerHTML=nbr(id).map(n=>`<a href="#${n}"><i></i>${byId[n].t}</a>`).join('')+`<a href="#graph"><i></i>Whole graph</a>`;
+  pe.innerHTML=nbr(id).map(n=>`<a href="${byId[n].href||'#'+n}"><i></i>${byId[n].t}</a>`).join('')+`<a href="#graph"><i></i>Whole graph</a>`;
   document.title=page.t+' · Michael Lucas';
   scrollTo(0,0);
 }

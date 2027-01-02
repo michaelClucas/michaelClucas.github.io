@@ -1,0 +1,31 @@
+<form id="signin" class="panel" hidden>
+  <h1>Edit the blog</h1>
+  <p>Saving needs a GitHub token that can write to this site's repository. Only someone with such a token can change anything here.</p>
+  <ol>
+    <li><a href="https://github.com/settings/personal-access-tokens/new?name=Blog+editor&description=Saves+posts+from+the+blog+editor&target_name=michaelClucas&expires_in=90&contents=write" target="_blank" rel="noopener">Create a token on GitHub</a>. Under Repository access, choose “Only select repositories” and pick <b>michaelclucas.github.io</b>.</li>
+    <li>Paste it here. It is kept in this browser and sent only to GitHub.</li>
+  </ol>
+  <label>Token <input id="token" type="password" autocomplete="off" required></label>
+  <label class="check"><input id="remember" type="checkbox"> Stay signed in on this device</label>
+  <button class="btn solid">Sign in</button>
+  <p id="signinStatus" role="status"></p>
+</form>
+<div id="editor" hidden>
+  <div class="tools">
+    <label>Post <select id="picker"></select></label>
+    <label>Address <span class="addr">/blog/<input id="slug" spellcheck="false" autocomplete="off"></span></label>
+    <span class="grow"></span>
+    <button class="btn" id="discard" type="button">Discard changes</button>
+    <button class="btn" id="save" type="button"></button>
+    <button class="btn solid" id="publish" type="button">Publish</button>
+    <button class="btn" id="unpublish" type="button">Unpublish</button>
+    <button class="btn" id="signout" type="button">Sign out</button>
+  </div>
+  <p id="status" role="status"></p>
+  <div class="panes">
+    <textarea id="source" aria-label="Markdown" spellcheck="true"></textarea>
+    <iframe id="preview" title="Preview" src="preview.html" sandbox="allow-same-origin"></iframe>
+  </div>
+  <ul id="problems" aria-label="Problems to fix before publishing"></ul>
+  <p class="hint">Saved drafts are not on the site, but the repository is public, so they can be read on GitHub. Unsaved text stays in this browser only.</p>
+</div>
